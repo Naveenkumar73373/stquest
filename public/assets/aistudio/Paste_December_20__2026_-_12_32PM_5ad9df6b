@@ -1,0 +1,1298 @@
+# MASTER GAME DEVELOPMENT PROMPT
+## THE BROKEN WORLD — An Open-World Programming Survival Adventure
+
+Act as a senior game developer, technical game architect, 3D environment artist, gameplay programmer, AI engineer, UI/UX designer and educational game designer.
+
+Build a playable, visually impressive, third-person, single-player open-world survival adventure in which programming languages are taught through actual gameplay.
+
+This is NOT a normal educational website with game-like buttons. It must feel like a genuine open-world adventure game with exploration, survival, NPCs, missions, vehicles, creatures, natural disasters, physical interactions, equipment and a connected world.
+
+The working title is:
+
+THE BROKEN WORLD
+
+Tagline: Learn to survive. Code to rebuild. Explore to discover.
+
+==================================================
+1. CORE GAME CONCEPT
+==================================================
+
+The game takes place in one shared open-world universe containing four independent programming-language regions and one shared endgame region.
+
+The four languages are:
+
+1. Python — The Wilderness
+2. Java — Neon District
+3. C — The Iron Depths
+4. JavaScript — The Digital Frontier
+
+The fifth area is:
+
+5. The Origin Zone — the central story and endgame area.
+
+The player must be able to choose any programming language from the beginning.
+
+Do not force players to complete Python before Java or any other language.
+
+Every language has an independent storyline, syllabus, missions, progression and rewards.
+
+The player must be able to travel physically between regions through roads, bridges, tunnels, railways and transport routes.
+
+The same player character must be used throughout the entire universe.
+
+The game is single-player in its initial version.
+
+==================================================
+2. VISUAL REFERENCES — VERY IMPORTANT
+==================================================
+
+Use the supplied player-character reference image as the identity source.
+
+Preserve the exact character identity:
+
+- Same face and facial proportions.
+- Same hairstyle.
+- Same beard and facial appearance.
+- Same clothing identity.
+- Same backpack.
+- Same body proportions.
+- Same overall appearance.
+
+Do not replace the character with a generic game character.
+
+Do not redesign the character into a cartoon or anime character.
+
+The player should look like a polished, realistic third-person game character, with a stylised AAA-game presentation rather than an excessively photorealistic human.
+
+Use the supplied environment reference image as a major visual direction for world composition, atmosphere, terrain and environment design.
+
+Recreate its important visual characteristics as closely as technically possible.
+
+Do not use a random generic environment as a substitute.
+
+If the original galaxy background image is provided, preserve it exactly. Do not recolour, regenerate, blur, filter, crop unnecessarily or modify the original artwork.
+
+==================================================
+3. VISUAL QUALITY AND ART DIRECTION
+==================================================
+
+The game should have the visual quality and environmental ambition of a modern open-world survival game.
+
+Target:
+
+- Detailed 3D buildings.
+- Realistic terrain.
+- Natural forests and vegetation.
+- Mountains, lakes, rivers and roads.
+- Believable cities and industrial structures.
+- Detailed interiors where practical.
+- Realistic lighting and shadows.
+- PBR materials.
+- Atmospheric fog and weather.
+- Day and night cycles.
+- High-quality third-person animation.
+- Environmental storytelling.
+- Realistic object proportions.
+- Meaningful environmental interactions.
+
+Avoid:
+
+- Childish cartoon environments.
+- Very low-poly geometry.
+- Empty flat landscapes.
+- Repetitive buildings.
+- Floating objects.
+- Roads without proper connections.
+- Buildings without collision.
+- Unnaturally oversized objects.
+- Basic educational-game aesthetics.
+
+Create an immersive and visually consistent world.
+
+Performance must remain acceptable on ordinary gaming laptops. Use level-of-detail systems, instancing, asset streaming, sensible shadow distances, texture optimisation and culling.
+
+==================================================
+4. SHARED WORLD GEOGRAPHY
+==================================================
+
+Create one connected continent.
+
+REGION 01 — THE WILDERNESS
+
+Language: Python
+
+Environment:
+- Abandoned towns.
+- Forests.
+- Mountains.
+- Farms.
+- Lakes and rivers.
+- Damaged roads.
+- Old communication towers.
+- Survivor settlements.
+- Research outposts.
+
+Story:
+A major catastrophe has destroyed communication and survival infrastructure. Survivors are scattered throughout the region.
+
+The player must restore survival networks and investigate dangerous creatures.
+
+REGION 02 — NEON DISTRICT
+
+Language: Java
+
+Environment:
+- Futuristic city.
+- Skyscrapers.
+- Robotic factories.
+- Underground stations.
+- Laboratories.
+- Smart buildings.
+- Automated transport.
+- Security facilities.
+
+Story:
+Autonomous systems have become unreliable. Robots, factories and security systems are malfunctioning.
+
+The player must restore the city's robotic and automation infrastructure.
+
+REGION 03 — THE IRON DEPTHS
+
+Language: C
+
+Environment:
+- Underground mines.
+- Industrial plants.
+- Large generators.
+- Mechanical facilities.
+- Engineering workshops.
+- Underground tunnels.
+- Storage facilities.
+- Heavy machinery.
+
+Story:
+Underground infrastructure has collapsed. Power systems, machinery and transport routes have stopped functioning.
+
+The player must restore industrial infrastructure.
+
+REGION 04 — THE DIGITAL FRONTIER
+
+Language: JavaScript
+
+Environment:
+- Digital research cities.
+- Network towers.
+- Smart buildings.
+- Communication centres.
+- Interactive laboratories.
+- Data centres.
+- Control facilities.
+
+Story:
+Interactive communication systems and digital infrastructure have stopped responding.
+
+The player must restore the network.
+
+REGION 05 — THE ORIGIN ZONE
+
+Language: Shared endgame, not a separate language course.
+
+Environment:
+- Central research headquarters.
+- Laboratories.
+- Disaster-control infrastructure.
+- Underground command centre.
+- Central network facility.
+
+Story:
+The player discovers the truth behind the catastrophe and the research organisation responsible for maintaining the world's infrastructure.
+
+==================================================
+5. PHYSICAL TRAVEL SYSTEM
+==================================================
+
+Connect the four regions physically.
+
+Suggested connections:
+
+- Wilderness to Neon District: highway and damaged bridge.
+- Neon District to Iron Depths: underground railway and industrial tunnel.
+- Iron Depths to Digital Frontier: research transport corridor.
+- Digital Frontier to Origin Zone: central access road and network facility.
+
+Create meaningful routes, road networks, bridges, tunnels and travel landmarks.
+
+Some routes should initially be blocked or damaged.
+
+Players can repair routes, explore alternate paths and unlock transportation through missions.
+
+Do not implement compulsory language progression.
+
+A player who chooses Java should be able to begin Java missions without completing Python.
+
+==================================================
+6. PLAYER CHARACTER AND MOVEMENT
+==================================================
+
+Implement a proper third-person player controller.
+
+Required controls:
+
+- WASD: movement.
+- Mouse: camera control.
+- Shift: sprint.
+- Space: jump.
+- E: interact.
+- F: flashlight.
+- C: crouch.
+- Tab: inventory.
+- M: map.
+- Escape: pause.
+
+Support:
+
+- Walking.
+- Running.
+- Sprinting.
+- Jumping.
+- Crouching.
+- Climbing or vaulting where supported.
+- Smooth turning.
+- Proper acceleration and deceleration.
+- Ground detection.
+- Gravity.
+- Collision detection.
+
+The camera should follow the player smoothly without clipping through walls.
+
+Use appropriate character animations for movement, interaction, damage, death and equipment use.
+
+Maintain the same character identity across all regions.
+
+==================================================
+7. WORLD SURVIVAL SYSTEM
+==================================================
+
+Implement a player survival system containing:
+
+- Health.
+- Stamina.
+- Inventory.
+- Equipment.
+- Environmental protection.
+- Optional hunger and hydration systems if performance and scope allow.
+
+NATURAL DISASTERS:
+
+Include:
+
+- Earthquakes.
+- Floods.
+- Wildfires.
+- Storms.
+- Extreme cold.
+
+Disasters must influence actual gameplay.
+
+Examples:
+
+- Flooded roads become inaccessible.
+- Earthquakes damage buildings and infrastructure.
+- Wildfires make forest paths dangerous.
+- Storms reduce visibility.
+- Extreme cold requires protective clothing.
+- Damaged equipment may require repairs.
+
+CREATURE SYSTEM:
+
+Create different creature behaviours:
+
+1. Stalkers: follow the player from a distance.
+2. Hunters: chase the player when detected.
+3. Territorial creatures: defend their territory.
+4. Night creatures: become more active during darkness.
+
+Creatures should have believable movement, detection, pursuit and attack behaviours.
+
+Allow players to use scanners, drones, stealth, traps and defensive equipment.
+
+Do not make creatures constantly attack the player without reason.
+
+==================================================
+8. PHYSICAL COLLISION AND DAMAGE
+==================================================
+
+This is essential.
+
+Implement proper collision between:
+
+- Player and buildings.
+- Player and walls.
+- Player and trees.
+- Player and rocks.
+- Player and vehicles.
+- Player and creatures.
+- Vehicles and world objects.
+
+The player must not walk through buildings, trees, rocks or vehicles.
+
+VEHICLE COLLISION:
+
+If a vehicle approaches the player:
+
+- Detect the player.
+- Brake or avoid where possible.
+- Apply physical collision if avoidance fails.
+- Trigger a suitable player hit animation.
+- Apply knockback.
+- Reduce player health.
+- Show a damage indicator.
+- React to the collision appropriately.
+- Allow brief invulnerability after the collision to avoid repeated damage.
+
+Create health UI and a respawn/recovery system.
+
+Do not use fake collision effects that allow the player to pass through vehicles.
+
+==================================================
+9. NPC AND WORLD POPULATION
+==================================================
+
+The world should feel populated and active.
+
+Create NPC types:
+
+- Survivors.
+- Farmers.
+- Shopkeepers.
+- Engineers.
+- Scientists.
+- Security guards.
+- Drivers.
+- Students.
+- Teachers.
+- Workers.
+- Travellers.
+
+NPC behaviour should include:
+
+- Walking.
+- Talking.
+- Working.
+- Shopping.
+- Repairing.
+- Driving.
+- Reacting to disasters.
+- Reacting to creatures.
+- Responding to the player.
+
+Use navigation paths and collision-aware movement.
+
+Include:
+
+- NPC conversations.
+- Main mission characters.
+- Optional side missions.
+- Shops.
+- Resource exchanges.
+- Random encounters.
+- Hidden discoveries.
+- World events.
+
+Avoid creating a city with many stationary decorative NPCs.
+
+==================================================
+10. EQUIPMENT AND REWARD SYSTEM
+==================================================
+
+Create six equipment categories.
+
+1. SCANNER
+
+Functions:
+- Identify resources.
+- Detect creatures.
+- Locate mission targets.
+- Analyse damaged machinery.
+- Display useful environmental information.
+
+2. DRONE
+
+Functions:
+- Scout distant areas.
+- Identify threats.
+- Reach inaccessible locations.
+- Find hidden objects.
+- Assist selected missions.
+
+3. VEHICLE
+
+Functions:
+- Travel across the world.
+- Explore distant regions.
+- Carry selected equipment.
+- Support transportation missions.
+
+4. SURVIVAL TOOLS
+
+Functions:
+- Repair machinery.
+- Collect resources.
+- Interact with systems.
+- Complete engineering challenges.
+
+5. PROTECTIVE GEAR
+
+Functions:
+- Reduce environmental damage.
+- Protect against extreme weather.
+- Improve survival in dangerous locations.
+
+6. DEFENSIVE EQUIPMENT
+
+Functions:
+- Help escape dangerous creatures.
+- Defend against threats.
+- Support stealth and survival gameplay.
+
+Rewards must be functional.
+
+When a player learns a programming concept and completes its mission, unlock a useful item, skill, access permission or ability.
+
+Allow suitable equipment to be used in other regions.
+
+==================================================
+11. PROGRAMMING EDUCATION ENGINE
+==================================================
+
+This is the most important system.
+
+Programming must be taught through the game world.
+
+Do not simply display ordinary MCQ pages.
+
+Every programming lesson should connect to an actual problem in the environment.
+
+Each mission should have:
+
+1. Story introduction.
+2. NPC dialogue.
+3. Mission objective.
+4. Beginner-friendly concept explanation.
+5. Real-life example.
+6. Programming syntax.
+7. Complete example code.
+8. Line-by-line code explanation.
+9. Guided practice.
+10. Practical code-writing task.
+11. In-world task using the code.
+12. MCQs.
+13. Final assessment.
+14. Detailed feedback.
+15. Mission reward.
+
+Use a contextual in-world terminal, wrist interface or machine control panel.
+
+Do not constantly cover the entire screen with ordinary website-style lesson panels.
+
+Keep the game world visible where practical.
+
+CODE EDITOR:
+
+Implement:
+
+- Syntax highlighting.
+- Code input.
+- Run code.
+- Reset code.
+- Clear error messages.
+- Example code.
+- Output display.
+- Test cases.
+- Beginner-friendly hints.
+
+For code execution, use a secure, restricted execution environment appropriate to the supported language.
+
+Do not execute arbitrary untrusted code directly on the application server or expose server credentials.
+
+If a real execution environment is unavailable, use a clearly labelled simulation for the initial prototype rather than pretending code was executed.
+
+ADAPTIVE DIFFICULTY:
+
+The game must adapt to the player's ability.
+
+Beginner:
+- Simple explanations.
+- Small tasks.
+- Examples.
+- Guided coding.
+- More hints.
+
+Intermediate:
+- Less guidance.
+- Multiple-step challenges.
+- More realistic tasks.
+
+Advanced:
+- Complex problems.
+- Integrated programming concepts.
+- Fewer hints.
+- More difficult practical assessments.
+
+When players make repeated mistakes:
+- Explain the concept differently.
+- Show an easier example.
+- Offer targeted hints.
+- Allow retry.
+
+When players perform well:
+- Increase task difficulty gradually.
+
+MISSION COMPLETION:
+
+The final mission assessment must require 100% correct answers or successful test cases before the reward is granted.
+
+Allow unlimited or reasonable retries.
+
+Explain incorrect answers.
+
+Do not make the player repeat the entire mission unnecessarily.
+
+Save progress immediately after meaningful milestones.
+
+==================================================
+12. PYTHON MISSIONS — THE WILDERNESS
+==================================================
+
+Mission 1: THE LAST SIGNAL
+
+Concepts:
+- Variables.
+- Data types.
+- Input.
+- Output.
+
+Gameplay:
+Repair the emergency radio by entering correct communication settings.
+
+Reward:
+Survival scanner.
+
+Mission 2: BEFORE THE STORM
+
+Concepts:
+- Operators.
+- Conditions.
+
+Gameplay:
+Repair a weather-response system that decides when survivors must enter shelters.
+
+Reward:
+Weather detector and protective suit.
+
+Mission 3: THE LAST DROP
+
+Concept:
+- Loops.
+
+Gameplay:
+Restore repeated water-filtration checks.
+
+Reward:
+Water purification toolkit.
+
+Mission 4: EYES IN THE ASHES
+
+Concepts:
+- Lists.
+- Indexing.
+
+Gameplay:
+Program a drone to search a list of locations.
+
+Reward:
+Reconnaissance drone.
+
+Mission 5: THE LAST RIDE
+
+Concept:
+- Functions.
+
+Gameplay:
+Repair a vehicle diagnostic system using reusable functions.
+
+Reward:
+Survival vehicle.
+
+Mission 6: HUNTER'S TRAIL
+
+Concepts:
+- Dictionaries.
+- Sets.
+
+Gameplay:
+Analyse creature information and detect threats.
+
+Reward:
+Creature detection upgrade.
+
+Mission 7: THE MISSING SURVIVORS
+
+Concepts:
+- Files.
+- Exceptions.
+
+Gameplay:
+Recover old survivor records and handle damaged data.
+
+Reward:
+Advanced navigation system.
+
+Mission 8: DEAD POWER GRID
+
+Concepts:
+- Classes.
+- Objects.
+
+Gameplay:
+Rebuild generator control components.
+
+Reward:
+Advanced repair system.
+
+Mission 9: THE ORIGIN PROTOCOL
+
+Concepts:
+- Integrated Python programming.
+
+Gameplay:
+Restore the settlement's central system.
+
+Reward:
+Research facility access.
+
+==================================================
+13. JAVA MISSIONS — NEON DISTRICT
+==================================================
+
+Mission 1: ROBOT AWAKENING
+
+Concepts:
+- Variables.
+- Data types.
+- Input/output.
+
+Gameplay:
+Activate a damaged service robot.
+
+Reward:
+Service robot.
+
+Mission 2: RESTRICTED ACCESS
+
+Concept:
+- Conditions.
+
+Gameplay:
+Repair security access decisions.
+
+Reward:
+Security access card.
+
+Mission 3: ASSEMBLY LINE
+
+Concept:
+- Loops.
+
+Gameplay:
+Restore automated production cycles.
+
+Reward:
+Factory control access.
+
+Mission 4: MACHINE MEMORY
+
+Concepts:
+- Arrays.
+- Strings.
+
+Gameplay:
+Organise robot sensor readings.
+
+Reward:
+Sensor module.
+
+Mission 5: THE ROBOT ENGINEER
+
+Concepts:
+- Classes.
+- Objects.
+- Constructors.
+
+Gameplay:
+Build a programmable companion robot.
+
+Reward:
+Companion robot.
+
+Mission 6: THE INHERITANCE PROJECT
+
+Concepts:
+- Inheritance.
+- Polymorphism.
+
+Gameplay:
+Rebuild different robot types.
+
+Reward:
+Multi-purpose robot.
+
+Mission 7: THE CORE FAILURE
+
+Concepts:
+- Exceptions.
+- Collections.
+
+Gameplay:
+Handle mainframe failures and restore stored data.
+
+Reward:
+Mainframe access.
+
+Mission 8: THE CITY AWAKENS
+
+Concept:
+- Integrated Java programming.
+
+Gameplay:
+Restore interconnected city systems.
+
+Reward:
+City infrastructure control.
+
+==================================================
+14. C MISSIONS — THE IRON DEPTHS
+==================================================
+
+Mission 1: THE BROKEN GENERATOR
+
+Concepts:
+- Variables.
+- Data types.
+- Operators.
+
+Gameplay:
+Configure a generator.
+
+Reward:
+Generator repair kit.
+
+Mission 2: CONTROL THE GATE
+
+Concept:
+- Conditions.
+
+Gameplay:
+Repair gate control logic.
+
+Reward:
+Mechanical gate access.
+
+Mission 3: CONVEYOR CRISIS
+
+Concept:
+- Loops.
+
+Gameplay:
+Restore conveyor operations.
+
+Reward:
+Conveyor control module.
+
+Mission 4: THE MEMORY VAULT
+
+Concepts:
+- Arrays.
+- Strings.
+
+Gameplay:
+Organise machine readings.
+
+Reward:
+Storage access.
+
+Mission 5: THE LOST BLUEPRINT
+
+Concept:
+- Pointers.
+
+Gameplay:
+Repair memory-based machine records.
+
+Reward:
+Precision repair equipment.
+
+Mission 6: THE MACHINE WORKSHOP
+
+Concepts:
+- Structures.
+- Unions.
+
+Gameplay:
+Organise machinery information.
+
+Reward:
+Engineering toolkit.
+
+Mission 7: THE LOST ALLOCATION
+
+Concept:
+- Dynamic memory allocation.
+
+Gameplay:
+Repair resource allocation systems.
+
+Reward:
+Advanced machine access.
+
+Mission 8: FOUNDATION RESTORED
+
+Concept:
+- File handling and integrated C.
+
+Gameplay:
+Restore the industrial control system.
+
+Reward:
+Regional power restoration.
+
+==================================================
+15. JAVASCRIPT MISSIONS — DIGITAL FRONTIER
+==================================================
+
+Mission 1: INTERFACE OFFLINE
+
+Concepts:
+- Variables.
+- Data types.
+
+Gameplay:
+Restore a damaged control panel.
+
+Reward:
+Interactive wrist interface.
+
+Mission 2: THE DECISION NETWORK
+
+Concept:
+- Conditions.
+
+Gameplay:
+Repair access-control logic.
+
+Reward:
+Access-control device.
+
+Mission 3: THE DATA FLOW
+
+Concepts:
+- Arrays.
+- Objects.
+
+Gameplay:
+Restore city records.
+
+Reward:
+Data scanner.
+
+Mission 4: THE REACTIVE CITY
+
+Concepts:
+- Functions.
+- Events.
+
+Gameplay:
+Restore interactive controls.
+
+Reward:
+Interactive console.
+
+Mission 5: BROKEN CONNECTIONS
+
+Concepts:
+- Promises.
+- Async/await.
+
+Gameplay:
+Restore asynchronous communication.
+
+Reward:
+Network communication device.
+
+Mission 6: THE LOST NETWORK
+
+Concepts:
+- Fetch.
+- APIs.
+
+Gameplay:
+Restore a remote information service.
+
+Reward:
+Remote access system.
+
+Mission 7: THE INTERFACE REBORN
+
+Concept:
+- DOM manipulation.
+
+Gameplay:
+Rebuild damaged control interfaces.
+
+Reward:
+Smart-building access.
+
+Mission 8: DIGITAL RESURRECTION
+
+Concept:
+- Integrated JavaScript.
+
+Gameplay:
+Restore the regional network.
+
+Reward:
+Central network access.
+
+==================================================
+16. ORIGIN ZONE — SHARED ENDGAME
+==================================================
+
+The Origin Zone is not a separate language course.
+
+It is the final story area.
+
+The player must restore:
+
+1. Wilderness emergency network.
+2. Neon District robotic control system.
+3. Iron Depths power infrastructure.
+4. Digital Frontier communication network.
+
+The player then investigates the central research headquarters.
+
+The final story reveals why the catastrophe happened and what the research organisation was attempting to achieve.
+
+Create a meaningful final mission using the knowledge and equipment collected throughout the universe.
+
+Do not force the player to complete all four languages in a fixed sequence.
+
+==================================================
+17. GAME UI AND HUD
+==================================================
+
+Create a premium, immersive game interface.
+
+Main palette:
+
+- #080F20
+- #1B1028
+- #310D19
+- #54218A
+- #7842B5
+- #A78ADB
+
+Landing screen:
+- Cinematic galaxy or world background.
+- Premium typography.
+- Subtle animated atmospheric elements.
+- Minimalist navigation.
+- Strong visual hierarchy.
+- Enter World interaction.
+
+Language selection:
+- Present the four language regions as discoverable world destinations.
+- Show language, region name and short description.
+- Show saved progress.
+- Allow direct entry into any region.
+
+In-game HUD:
+- Health.
+- Stamina.
+- Current objective.
+- Interaction indicator.
+- Equipment status.
+- Mini-map.
+- Inventory access.
+- Time and weather where relevant.
+
+Other screens:
+- Pause menu.
+- Inventory.
+- Character equipment.
+- World map.
+- Mission journal.
+- Learning terminal.
+- Code editor.
+- Assessment screen.
+- Progress dashboard.
+- Settings.
+
+Avoid generic oversized colourful website buttons.
+
+The interface must feel like a premium game, not a school portal.
+
+==================================================
+18. WORLD MAP AND DISCOVERY
+==================================================
+
+Create a map that displays:
+
+- Current position.
+- Discovered settlements.
+- Roads.
+- Bridges.
+- Tunnels.
+- Region boundaries.
+- Mission locations.
+- Shops.
+- Research facilities.
+- Important landmarks.
+
+Undiscovered locations should be hidden or partially obscured.
+
+Allow players to add or view mission markers.
+
+The map must represent the actual game world rather than being a decorative image.
+
+==================================================
+19. SAVE AND PROGRESSION SYSTEM
+==================================================
+
+Persist:
+
+- Player position.
+- Character equipment.
+- Inventory.
+- Health and progression state.
+- Player level and XP.
+- Completed missions.
+- Mission objectives.
+- Python progress.
+- Java progress.
+- C progress.
+- JavaScript progress.
+- Discovered locations.
+- Unlocked routes.
+- World changes.
+- Achievements.
+
+Use reliable save/load logic.
+
+For the initial prototype, LocalStorage or IndexedDB may be used.
+
+Design the data model so a future backend can replace local persistence.
+
+Do not reset one language's progress when the player switches to another region.
+
+==================================================
+20. TECHNICAL ARCHITECTURE
+==================================================
+
+Preferred technology stack:
+
+- TypeScript.
+- React.
+- Three.js.
+- React Three Fiber.
+- Drei.
+- GSAP or a suitable animation library.
+- Tailwind CSS for UI styling.
+- Blender-compatible 3D asset pipeline.
+
+Use modular architecture.
+
+Suggested modules:
+
+/src
+  /game
+    /core
+    /world
+    /regions
+    /player
+    /camera
+    /physics
+    /vehicles
+    /creatures
+    /npcs
+    /weather
+    /missions
+    /equipment
+    /inventory
+    /save
+  /learning
+    /python
+    /java
+    /c
+    /javascript
+    /adaptive
+    /assessment
+    /code-editor
+  /ui
+    /landing
+    /hud
+    /map
+    /inventory
+    /journal
+    /settings
+  /assets
+  /data
+
+Separate gameplay logic, rendering, mission content, learning content and interface components.
+
+Use data-driven mission definitions.
+
+Do not hardcode every mission directly into one giant React component.
+
+Use reusable systems for dialogue, mission objectives, learning activities, rewards and assessments.
+
+==================================================
+21. DEVELOPMENT AND QUALITY REQUIREMENTS
+==================================================
+
+Build a genuinely playable game.
+
+Do not deliver only:
+
+- A landing page.
+- A static 3D scene.
+- A character standing in an environment.
+- Four language cards.
+- A mock inventory.
+- Non-functional buttons.
+- Decorative missions.
+
+Every visible control must perform its advertised action.
+
+The game should have a playable vertical slice.
+
+Implement in this order:
+
+PHASE 1 — SHARED FOUNDATION
+- Landing screen.
+- Character loading.
+- Third-person movement.
+- Camera.
+- Basic physics and collision.
+- Initial connected-world layout.
+- Region selection and entry.
+- Save system.
+
+PHASE 2 — WORLD EXPLORATION
+- World terrain.
+- Roads and buildings.
+- Environmental lighting.
+- NPCs.
+- Interactions.
+- Inventory.
+- Basic equipment.
+
+PHASE 3 — FOUR REGIONS
+- Region-specific environments.
+- Region-specific entry points.
+- Region travel.
+- Region data and progression.
+
+PHASE 4 — EDUCATIONAL GAMEPLAY
+- Mission engine.
+- Learning terminals.
+- Explanations.
+- Code editor.
+- Assessment.
+- Adaptive difficulty.
+- Reward unlocking.
+
+PHASE 5 — SURVIVAL
+- Creatures.
+- Weather.
+- Disasters.
+- Vehicles.
+- Damage.
+- Health and respawn.
+
+PHASE 6 — STORY AND POLISH
+- Origin Zone.
+- Story progression.
+- Side missions.
+- Audio.
+- Animations.
+- Visual optimisation.
+- Bug fixing.
+
+==================================================
+22. IMPLEMENTATION RULES
+==================================================
+
+Do not try to create the entire GTA-scale universe in one generation.
+
+Build a strong technical foundation and then expand it.
+
+Prioritise:
+
+1. A working character controller.
+2. A convincing playable world.
+3. Proper collisions.
+4. A functional mission engine.
+5. A functional programming-learning system.
+6. A persistent progression system.
+
+Use placeholder assets only temporarily where high-quality assets are unavailable. Make placeholder assets visually consistent and easy to replace.
+
+Do not pretend a feature is complete if it is only a visual mockup.
+
+Maintain clean, reusable TypeScript code.
+
+Avoid unnecessary dependencies.
+
+Fix compilation errors before adding further features.
+
+Test the actual player experience after each major implementation phase.
+
+At the end of each phase, explain:
+
+- What was implemented.
+- Which files were created or changed.
+- What currently works.
+- What is still incomplete.
+- How to run and test the game.
+- Any known limitations.
+
+==================================================
+23. FINAL SUCCESS CRITERIA
+==================================================
+
+The first playable version must allow a player to:
+
+1. Enter the world from a cinematic landing screen.
+2. Play as the supplied character.
+3. Explore a convincing 3D environment.
+4. Select any programming-language region.
+5. Travel within the connected world.
+6. Meet an NPC and accept a mission.
+7. Learn a programming concept through an in-world terminal.
+8. Read and understand an explanation.
+9. Complete a practical programming task.
+10. Pass an assessment with 100%.
+11. Unlock a functional reward.
+12. Use that reward in the world.
+13. Save progress.
+14. Leave a region and return without losing progress.
+
+The final product must combine three things:
+
+A REAL OPEN-WORLD ADVENTURE.
+A REAL PROGRAMMING LEARNING EXPERIENCE.
+A CONNECTED STORY ABOUT RESTORING A BROKEN CIVILISATION.
+
+Build THE BROKEN WORLD as a cohesive game, not as a collection of disconnected demos.
+
+Start by analysing the existing project and preserving working functionality. Then implement Phase 1 with clean, testable architecture. Do not delete or replace existing working assets or systems without a clear reason.

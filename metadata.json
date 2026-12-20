@@ -1,0 +1,8 @@
+{
+  "name": "ST. QUEST",
+  "description": "A third-person open-world programming survival adventure. Learn Python, Java, C, and JavaScript through real gameplay across five connected regions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
