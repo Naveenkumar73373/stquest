@@ -34,6 +34,11 @@ import { InventoryModal } from './ui/inventory/InventoryModal';
 import { JournalModal } from './ui/journal/JournalModal';
 import { NpcDialogueModal } from './ui/npc/NpcDialogueModal';
 import { PauseAndSettings } from './ui/settings/PauseAndSettings';
+import { ErrorBoundary } from './ui/common/ErrorBoundary';
+import { FirebaseProvider, useFirebaseAuth } from './firebase/AuthContext';
+import { syncMissionCompletionToCloud } from './firebase/platformService';
+import { PlatformShell } from './ui/platform/PlatformShell';
+import { LevelUpAndBadgeToast } from './ui/platform/LevelUpAndBadgeToast';
 
 type ActiveOverlay =
   | null
@@ -43,9 +48,21 @@ type ActiveOverlay =
   | 'journal'
   | 'pause'
   | 'terminal'
-  | 'npc';
+  | 'npc'
+  | 'platform';
 
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <FirebaseProvider>
+        <AppContent />
+      </FirebaseProvider>
+    </ErrorBoundary>
+  );
+}
+
+function AppContent() {
+  const { user, applyRewardOutcome } = useFirebaseAuth();
   const [save, setSave] = useState<SaveState>(() => {
     const loaded = loadSaveState();
     const synced = resolveActiveMissionForState(loaded);
@@ -268,6 +285,9 @@ export default function App() {
       } else if (e.code === 'KeyJ') {
         e.preventDefault();
         setOverlay((curr) => (curr === 'journal' ? null : 'journal'));
+      } else if (e.code === 'KeyH') {
+        e.preventDefault();
+        setOverlay((curr) => (curr === 'platform' ? null : 'platform'));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -430,8 +450,13 @@ export default function App() {
           : `Reward: ${mission.rewardLabel} (+${mission.xpReward} XP)`,
         'success',
       );
+      if (user) {
+        void syncMissionCompletionToCloud(user.uid, mission.id, mission.title, mission.xpReward)
+          .then((outcome) => applyRewardOutcome(outcome))
+          .catch((err) => console.warn('Cloud mission sync skipped:', err));
+      }
     },
-    [commitSave, pushToast],
+    [commitSave, pushToast, user, applyRewardOutcome],
   );
   completeMissionFinalRef.current = handleCompleteMissionFinal;
 
@@ -503,6 +528,7 @@ export default function App() {
           save={save}
           onEnterWorld={() => handleEnterWorld()}
           onOpenRegions={() => setOverlay('regions')}
+          onOpenPlatform={() => setOverlay('platform')}
           onOpenSettings={() => setOverlay('pause')}
         />
       )}
@@ -522,6 +548,7 @@ export default function App() {
           onOpenInventory={() => setOverlay('inventory')}
           onOpenMap={() => setOverlay('map')}
           onOpenJournal={() => setOverlay('journal')}
+          onOpenPlatform={() => setOverlay('platform')}
           onOpenPause={() => setOverlay('pause')}
           onInteract={() => engineRef.current?.triggerInteract()}
           onRespawn={() => engineRef.current?.respawnPlayer()}
@@ -648,6 +675,18 @@ export default function App() {
           onUpdateSettings={handleUpdateSettings}
         />
       )}
+
+      {overlay === 'platform' && (
+        <PlatformShell
+          save={save}
+          onEnterWorld={(rid) => handleEnterWorld(rid)}
+          onClose={() => setOverlay(null)}
+          onToast={pushToast}
+        />
+      )}
+
+      {/* Animated Level-Up & Badge Celebrations */}
+      <LevelUpAndBadgeToast />
 
       {/* Mission Completed Celebration & Next Mission Reveal */}
       {completionBanner && (

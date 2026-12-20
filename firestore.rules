@@ -1,0 +1,548 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(k) {
+      return k is string && k.size() == 10 && k.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'naveenkumarthadem7@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isLang(v) {
+      return v is string && v in ['python', 'java', 'c', 'javascript', 'dsa', 'dbms', 'cn', 'os'];
+    }
+
+    function isDiff(v) {
+      return v is string && v in ['beginner', 'intermediate', 'advanced'];
+    }
+
+    function isStrArrayBounded(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // ---- Validation Blueprints (called on BOTH create & update; NO existing()/diff() inside) ----
+    function isValidUserPrivate(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.email is string && d.email.size() >= 3 && d.email.size() <= 200
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 64
+        && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 500))
+        && isLang(d.preferredLanguage)
+        && isDiff(d.skillLevel)
+        && d.xp is number && d.xp >= 0 && d.xp <= 10000000
+        && d.weeklyXp is number && d.weeklyXp >= 0 && d.weeklyXp <= 1000000
+        && d.coins is number && d.coins >= 0 && d.coins <= 1000000
+        && d.level is number && d.level >= 1 && d.level <= 500
+        && d.currentStreak is number && d.currentStreak >= 0 && d.currentStreak <= 5000
+        && d.longestStreak is number && d.longestStreak >= 0 && d.longestStreak <= 5000
+        && isValidDateKey(d.lastActiveDate)
+        && (!('lastDailyLoginDate' in d) || (d.lastDailyLoginDate is string && d.lastDailyLoginDate.size() <= 10))
+        && d.completedQuests is number && d.completedQuests >= 0 && d.completedQuests <= 10000
+        && d.completedQuizzes is number && d.completedQuizzes >= 0 && d.completedQuizzes <= 50000
+        && d.totalCorrect is number && d.totalCorrect >= 0 && d.totalCorrect <= 500000
+        && d.totalAnswered is number && d.totalAnswered >= 0 && d.totalAnswered <= 500000
+        && d.learningMinutes is number && d.learningMinutes >= 0 && d.learningMinutes <= 500000
+        && (!('completedMissionIds' in d) || isStrArrayBounded(d.completedMissionIds, 60))
+        && (!('earnedBadges' in d) || isStrArrayBounded(d.earnedBadges, 40))
+        && (!('ownedRewardIds' in d) || isStrArrayBounded(d.ownedRewardIds, 60))
+        && (!('equippedTheme' in d) || (d.equippedTheme is string && d.equippedTheme.size() <= 48))
+        && (!('equippedTitle' in d) || (d.equippedTitle is string && d.equippedTitle.size() <= 64))
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 64
+        && d.displayNameLower is string && d.displayNameLower.size() >= 1 && d.displayNameLower.size() <= 64
+        && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 500))
+        && isLang(d.preferredLanguage)
+        && isDiff(d.skillLevel)
+        && d.xp is number && d.xp >= 0 && d.xp <= 10000000
+        && d.weeklyXp is number && d.weeklyXp >= 0 && d.weeklyXp <= 1000000
+        && d.level is number && d.level >= 1 && d.level <= 500
+        && d.currentStreak is number && d.currentStreak >= 0 && d.currentStreak <= 5000
+        && d.longestStreak is number && d.longestStreak >= 0 && d.longestStreak <= 5000
+        && d.completedQuests is number && d.completedQuests >= 0 && d.completedQuests <= 10000
+        && d.completedQuizzes is number && d.completedQuizzes >= 0 && d.completedQuizzes <= 50000
+        && d.accuracyPct is number && d.accuracyPct >= 0 && d.accuracyPct <= 100
+        && d.badgesCount is number && d.badgesCount >= 0 && d.badgesCount <= 200
+        && (!('equippedTitle' in d) || (d.equippedTitle is string && d.equippedTitle.size() <= 64))
+        && d.publicVisible is bool
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidQuizAttempt(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.quizId is string && d.quizId.size() >= 1 && d.quizId.size() <= 80
+        && d.topic is string && d.topic.size() >= 1 && d.topic.size() <= 80
+        && d.language is string && d.language.size() >= 1 && d.language.size() <= 24
+        && isDiff(d.difficulty)
+        && d.correctCount is number && d.correctCount >= 0 && d.correctCount <= d.totalQuestions
+        && d.totalQuestions is number && d.totalQuestions >= 1 && d.totalQuestions <= 50
+        && d.scorePct is number && d.scorePct >= 0 && d.scorePct <= 100
+        && d.xpEarned is number && d.xpEarned >= 0 && d.xpEarned <= 500
+        && d.coinsEarned is number && d.coinsEarned >= 0 && d.coinsEarned <= 200
+        && d.durationSec is number && d.durationSec >= 0 && d.durationSec <= 7200
+        && d.createdAt is timestamp;
+    }
+
+    function isValidDailyClaim(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidDateKey(d.dateKey)
+        && d.challengeId is string && d.challengeId.size() >= 1 && d.challengeId.size() <= 80
+        && d.language is string && d.language.size() >= 1 && d.language.size() <= 24
+        && isDiff(d.difficulty)
+        && d.scorePct is number && d.scorePct >= 0 && d.scorePct <= 100
+        && d.xpEarned is number && d.xpEarned >= 0 && d.xpEarned <= 250
+        && d.coinsEarned is number && d.coinsEarned >= 0 && d.coinsEarned <= 100
+        && d.createdAt is timestamp;
+    }
+
+    function isValidXpTx(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.sourceKey is string && d.sourceKey.size() >= 1 && d.sourceKey.size() <= 100 && d.sourceKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.kind is string && d.kind in ['mission', 'daily', 'quiz', 'login', 'achievement', 'store', 'challenge', 'chapter']
+        && d.label is string && d.label.size() >= 1 && d.label.size() <= 120
+        && d.xpDelta is number && d.xpDelta >= 0 && d.xpDelta <= 500
+        && d.coinsDelta is number && d.coinsDelta >= -5000 && d.coinsDelta <= 250
+        && d.createdAt is timestamp;
+    }
+
+    function isValidUserAchievement(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.badgeId is string && d.badgeId.size() >= 1 && d.badgeId.size() <= 64 && d.badgeId.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.xpReward is number && d.xpReward >= 0 && d.xpReward <= 300
+        && d.coinsReward is number && d.coinsReward >= 0 && d.coinsReward <= 150
+        && d.createdAt is timestamp;
+    }
+
+    function isValidChapterProgress(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.pathId is string && d.pathId.size() >= 1 && d.pathId.size() <= 24
+        && d.chapterId is string && d.chapterId.size() >= 1 && d.chapterId.size() <= 64
+        && d.lessonRead is bool
+        && d.quizBestPct is number && d.quizBestPct >= 0 && d.quizBestPct <= 100
+        && d.completed is bool
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidStreakRecord(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidDateKey(d.dateKey)
+        && d.xpGained is number && d.xpGained >= 0 && d.xpGained <= 20000
+        && d.createdAt is timestamp;
+    }
+
+    function isValidFriendRequest(d) {
+      return d.fromUid is string && d.fromUid.size() >= 1 && d.fromUid.size() <= 128 && d.fromUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.toUid is string && d.toUid.size() >= 1 && d.toUid.size() <= 128 && d.toUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.fromUid != d.toUid
+        && d.fromName is string && d.fromName.size() >= 1 && d.fromName.size() <= 64
+        && d.toName is string && d.toName.size() >= 1 && d.toName.size() <= 64
+        && d.status is string && d.status in ['pending', 'accepted', 'rejected']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidFriendship(d) {
+      return d.userA is string && d.userA.size() >= 1 && d.userA.size() <= 128 && d.userA.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.userB is string && d.userB.size() >= 1 && d.userB.size() <= 128 && d.userB.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.userA < d.userB
+        && d.nameA is string && d.nameA.size() >= 1 && d.nameA.size() <= 64
+        && d.nameB is string && d.nameB.size() >= 1 && d.nameB.size() <= 64
+        && d.uids is list && d.uids.size() == 2 && d.uids[0] == d.userA && d.uids[1] == d.userB
+        && d.createdAt is timestamp;
+    }
+
+    function isValidSocialChallenge(d) {
+      return d.challengerUid is string && d.challengerUid.size() >= 1 && d.challengerUid.size() <= 128 && d.challengerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.opponentUid is string && d.opponentUid.size() >= 1 && d.opponentUid.size() <= 128 && d.opponentUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.challengerUid != d.opponentUid
+        && d.challengerName is string && d.challengerName.size() >= 1 && d.challengerName.size() <= 64
+        && d.opponentName is string && d.opponentName.size() >= 1 && d.opponentName.size() <= 64
+        && d.participants is list && d.participants.size() == 2
+        && d.challengerUid in d.participants && d.opponentUid in d.participants
+        && isLang(d.language)
+        && isDiff(d.difficulty)
+        && d.questionIds is list && d.questionIds.size() >= 1 && d.questionIds.size() <= 10 && d.questionIds[0] is string
+        && d.challengerScore is number && d.challengerScore >= 0 && d.challengerScore <= 1500
+        && d.opponentScore is number && d.opponentScore >= 0 && d.opponentScore <= 1500
+        && d.challengerDone is bool
+        && d.opponentDone is bool
+        && d.winnerUid is string && d.winnerUid.size() <= 128
+        && d.status is string && d.status in ['pending', 'completed']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidGiveaway(d) {
+      return d.title is string && d.title.size() >= 1 && d.title.size() <= 100
+        && d.description is string && d.description.size() >= 1 && d.description.size() <= 400
+        && d.rewardLabel is string && d.rewardLabel.size() >= 1 && d.rewardLabel.size() <= 120
+        && d.minLevel is number && d.minLevel >= 1 && d.minLevel <= 100
+        && d.minStreak is number && d.minStreak >= 0 && d.minStreak <= 365
+        && d.startsAt is string && d.startsAt.size() <= 32
+        && d.endsAt is string && d.endsAt.size() <= 32
+        && d.status is string && d.status in ['active', 'closed', 'drawn']
+        && d.winnerName is string && d.winnerName.size() <= 64
+        && d.isPublic is bool
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidGiveawayEntry(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 && d.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 64
+        && d.levelAtEntry is number && d.levelAtEntry >= 1 && d.levelAtEntry <= 500
+        && d.streakAtEntry is number && d.streakAtEntry >= 0 && d.streakAtEntry <= 5000
+        && d.createdAt is timestamp;
+    }
+
+    // ---- Admins Collection ----
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Users (Private PII strictly isolated to owner/admin) ----
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(uid) && isValidId(uid)
+        && isValidUserPrivate(incoming())
+        && incoming().keys().hasAll(['uid', 'email', 'displayName', 'preferredLanguage', 'skillLevel', 'xp', 'weeklyXp', 'coins', 'level', 'currentStreak', 'longestStreak', 'lastActiveDate', 'completedQuests', 'completedQuizzes', 'totalCorrect', 'totalAnswered', 'learningMinutes', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'preferredLanguage', 'skillLevel', 'xp', 'weeklyXp', 'coins', 'level', 'currentStreak', 'longestStreak', 'lastActiveDate', 'lastDailyLoginDate', 'completedQuests', 'completedQuizzes', 'totalCorrect', 'totalAnswered', 'learningMinutes', 'completedMissionIds', 'earnedBadges', 'ownedRewardIds', 'equippedTheme', 'equippedTitle', 'createdAt', 'updatedAt'])
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().xp <= 500
+        && incoming().coins <= 200
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isValidId(uid) && isValidUserPrivate(incoming()) && (
+        isAdmin() || (
+          isOwner(uid)
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().xp >= existing().xp
+          && incoming().xp <= existing().xp + 500
+          && incoming().coins <= existing().coins + 250
+          && incoming().coins >= 0
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'preferredLanguage', 'skillLevel',
+            'xp', 'weeklyXp', 'coins', 'level',
+            'currentStreak', 'longestStreak', 'lastActiveDate', 'lastDailyLoginDate',
+            'completedQuests', 'completedQuizzes', 'totalCorrect', 'totalAnswered', 'learningMinutes',
+            'completedMissionIds', 'earnedBadges', 'ownedRewardIds',
+            'equippedTheme', 'equippedTitle', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if false;
+
+      // Quiz Attempt History (immutable)
+      match /quizAttempts/{attemptId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(attemptId) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(attemptId)
+          && isValidQuizAttempt(incoming())
+          && incoming().keys().hasAll(['uid', 'quizId', 'topic', 'language', 'difficulty', 'correctCount', 'totalQuestions', 'scorePct', 'xpEarned', 'coinsEarned', 'durationSec', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'quizId', 'topic', 'language', 'difficulty', 'correctCount', 'totalQuestions', 'scorePct', 'xpEarned', 'coinsEarned', 'durationSec', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Daily Challenge Claim Stamps (deterministic doc ID = YYYY-MM-DD, immutable)
+      match /dailyClaims/{dateKey} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidDateKey(dateKey) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidDateKey(dateKey)
+          && isValidDailyClaim(incoming())
+          && incoming().keys().hasAll(['uid', 'dateKey', 'challengeId', 'language', 'difficulty', 'scorePct', 'xpEarned', 'coinsEarned', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'dateKey', 'challengeId', 'language', 'difficulty', 'scorePct', 'xpEarned', 'coinsEarned', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().dateKey == dateKey
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Append-Only XP/Coin Transaction Ledger (prevents duplicate rewards)
+      match /xpLedger/{txId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(txId) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(txId)
+          && isValidXpTx(incoming())
+          && incoming().keys().hasAll(['uid', 'sourceKey', 'kind', 'label', 'xpDelta', 'coinsDelta', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'sourceKey', 'kind', 'label', 'xpDelta', 'coinsDelta', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().sourceKey == txId
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Unlocked Achievement Badges (immutable)
+      match /achievements/{badgeId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(badgeId) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(badgeId)
+          && isValidUserAchievement(incoming())
+          && incoming().keys().hasAll(['uid', 'badgeId', 'xpReward', 'coinsReward', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'badgeId', 'xpReward', 'coinsReward', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().badgeId == badgeId
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Chapter Progress across 8 learning paths
+      match /chapterProgress/{chapterId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(chapterId) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(chapterId)
+          && isValidChapterProgress(incoming())
+          && incoming().keys().hasAll(['uid', 'pathId', 'chapterId', 'lessonRead', 'quizBestPct', 'completed', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'pathId', 'chapterId', 'lessonRead', 'quizBestPct', 'completed', 'updatedAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().chapterId == chapterId
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(uid) && isValidId(uid) && isValidId(chapterId)
+          && isValidChapterProgress(incoming())
+          && incoming().uid == existing().uid
+          && incoming().pathId == existing().pathId
+          && incoming().chapterId == existing().chapterId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['lessonRead', 'quizBestPct', 'completed', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Local-calendar Daily Streak Records
+      match /streaks/{dateKey} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidDateKey(dateKey) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(uid) && isValidDateKey(dateKey)
+          && isValidStreakRecord(incoming())
+          && incoming().keys().hasAll(['uid', 'dateKey', 'xpGained', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'dateKey', 'xpGained', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().dateKey == dateKey
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Public Profiles (NO PII — safe for Leaderboards & Friend Search) ----
+    match /publicProfiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (existing().publicVisible == true || uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && existing().publicVisible == true;
+
+      allow create: if isOwner(uid) && isValidId(uid)
+        && isValidPublicProfile(incoming())
+        && incoming().keys().hasAll(['uid', 'displayName', 'displayNameLower', 'preferredLanguage', 'skillLevel', 'xp', 'weeklyXp', 'level', 'currentStreak', 'longestStreak', 'completedQuests', 'completedQuizzes', 'accuracyPct', 'badgesCount', 'publicVisible', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'displayNameLower', 'photoURL', 'preferredLanguage', 'skillLevel', 'xp', 'weeklyXp', 'level', 'currentStreak', 'longestStreak', 'completedQuests', 'completedQuizzes', 'accuracyPct', 'badgesCount', 'equippedTitle', 'publicVisible', 'updatedAt'])
+        && incoming().uid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isValidId(uid) && isValidPublicProfile(incoming()) && (
+        isAdmin() || (
+          isOwner(uid)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().xp >= existing().xp
+          && incoming().xp <= existing().xp + 500
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'displayNameLower', 'photoURL', 'preferredLanguage', 'skillLevel',
+            'xp', 'weeklyXp', 'level', 'currentStreak', 'longestStreak',
+            'completedQuests', 'completedQuizzes', 'accuracyPct', 'badgesCount',
+            'equippedTitle', 'publicVisible', 'updatedAt'
+          ])
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // ---- Friend Requests (terminal accepted/rejected lock) ----
+    match /friendRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerified() && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && incoming().keys().hasAll(['fromUid', 'toUid', 'fromName', 'toName', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['fromUid', 'toUid', 'fromName', 'toName', 'status', 'createdAt', 'updatedAt'])
+        && incoming().fromUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().toUid));
+
+      allow update: if isVerified() && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().fromName == existing().fromName
+        && incoming().toName == existing().toName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['accepted', 'rejected']
+        && existing().toUid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(requestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+    }
+
+    // ---- Mutual Friendships (sorted pair ID + verified friend request exists) ----
+    match /friendships/{pairId} {
+      allow get: if isSignedIn() && isValidId(pairId)
+        && (request.auth.uid in existing().uids || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().uids || isAdmin());
+
+      allow create: if isVerified() && isValidId(pairId)
+        && isValidFriendship(incoming())
+        && incoming().keys().hasAll(['userA', 'userB', 'nameA', 'nameB', 'uids', 'createdAt'])
+        && incoming().keys().hasOnly(['userA', 'userB', 'nameA', 'nameB', 'uids', 'createdAt'])
+        && request.auth.uid in incoming().uids
+        && pairId == incoming().userA + '_' + incoming().userB
+        && incoming().createdAt == request.time
+        && (
+          exists(/databases/$(database)/documents/friendRequests/$(incoming().userA + '_' + incoming().userB)) ||
+          exists(/databases/$(database)/documents/friendRequests/$(incoming().userB + '_' + incoming().userA))
+        );
+
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(pairId) && (request.auth.uid in existing().uids);
+    }
+
+    // ---- 1v1 Social Challenges (per-participant score update + strict terminal lock) ----
+    match /socialChallenges/{challengeId} {
+      allow get: if isSignedIn() && isValidId(challengeId)
+        && (request.auth.uid in existing().participants || isAdmin());
+      allow list: if isSignedIn() && (request.auth.uid in existing().participants || isAdmin());
+
+      allow create: if isVerified() && isValidId(challengeId)
+        && isValidSocialChallenge(incoming())
+        && incoming().keys().hasAll(['challengerUid', 'opponentUid', 'challengerName', 'opponentName', 'participants', 'language', 'difficulty', 'questionIds', 'challengerScore', 'opponentScore', 'challengerDone', 'opponentDone', 'winnerUid', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['challengerUid', 'opponentUid', 'challengerName', 'opponentName', 'participants', 'language', 'difficulty', 'questionIds', 'challengerScore', 'opponentScore', 'challengerDone', 'opponentDone', 'winnerUid', 'status', 'createdAt', 'updatedAt'])
+        && incoming().challengerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().winnerUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().opponentUid));
+
+      allow update: if isSignedIn() && isValidId(challengeId)
+        && isValidSocialChallenge(incoming())
+        && (
+          isAdmin() || (
+            isVerified()
+            && existing().status == 'pending'
+            && incoming().challengerUid == existing().challengerUid
+            && incoming().opponentUid == existing().opponentUid
+            && incoming().challengerName == existing().challengerName
+            && incoming().opponentName == existing().opponentName
+            && incoming().participants == existing().participants
+            && incoming().language == existing().language
+            && incoming().difficulty == existing().difficulty
+            && incoming().questionIds == existing().questionIds
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && (
+              (incoming().status == 'completed' && incoming().challengerDone == true && incoming().opponentDone == true) ||
+              (incoming().status == 'pending' && incoming().winnerUid == '' && (incoming().challengerDone == false || incoming().opponentDone == false))
+            )
+            && (
+              // Action 1: Challenger submits own score once
+              (request.auth.uid == existing().challengerUid
+                && existing().challengerDone == false
+                && incoming().challengerDone == true
+                && incoming().opponentScore == existing().opponentScore
+                && incoming().opponentDone == existing().opponentDone
+                && incoming().diff(existing()).affectedKeys().hasOnly(['challengerScore', 'challengerDone', 'winnerUid', 'status', 'updatedAt'])) ||
+              // Action 2: Opponent submits own score once
+              (request.auth.uid == existing().opponentUid
+                && existing().opponentDone == false
+                && incoming().opponentDone == true
+                && incoming().challengerScore == existing().challengerScore
+                && incoming().challengerDone == existing().challengerDone
+                && incoming().diff(existing()).affectedKeys().hasOnly(['opponentScore', 'opponentDone', 'winnerUid', 'status', 'updatedAt']))
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---- Virtual Community Giveaways (Master Gate + unique uid entry ID) ----
+    match /giveaways/{giveawayId} {
+      allow get: if isSignedIn() && isValidId(giveawayId) && (existing().isPublic == true || isAdmin());
+      allow list: if isSignedIn() && (existing().isPublic == true || isAdmin());
+      allow create: if isAdmin() && isValidId(giveawayId)
+        && isValidGiveaway(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(giveawayId)
+        && isValidGiveaway(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'rewardLabel', 'minLevel', 'minStreak', 'startsAt', 'endsAt', 'status', 'winnerName', 'isPublic', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(giveawayId);
+
+      match /entries/{uid} {
+        allow get: if isSignedIn() && isValidId(giveawayId) && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+        allow create: if isOwner(uid) && isValidId(giveawayId) && isValidId(uid)
+          && isValidGiveawayEntry(incoming())
+          && incoming().keys().hasAll(['uid', 'displayName', 'levelAtEntry', 'streakAtEntry', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'displayName', 'levelAtEntry', 'streakAtEntry', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/giveaways/$(giveawayId))
+          && get(/databases/$(database)/documents/giveaways/$(giveawayId)).data.status == 'active'
+          && exists(/databases/$(database)/documents/users/$(uid))
+          && get(/databases/$(database)/documents/users/$(uid)).data.level >= get(/databases/$(database)/documents/giveaways/$(giveawayId)).data.minLevel
+          && get(/databases/$(database)/documents/users/$(uid)).data.currentStreak >= get(/databases/$(database)/documents/giveaways/$(giveawayId)).data.minStreak;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

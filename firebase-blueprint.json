@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private student account profile, stats, coins, streaks, inventory, and 3D save state. Contains PII (email) and is strictly restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["python", "java", "c", "javascript", "dsa", "dbms", "cn", "os"] },
+        "skillLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "xp": { "type": "number" },
+        "weeklyXp": { "type": "number" },
+        "coins": { "type": "number" },
+        "level": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "lastDailyLoginDate": { "type": "string", "maxLength": 10 },
+        "completedQuests": { "type": "number" },
+        "completedQuizzes": { "type": "number" },
+        "totalCorrect": { "type": "number" },
+        "totalAnswered": { "type": "number" },
+        "learningMinutes": { "type": "number" },
+        "completedMissionIds": { "type": "array" },
+        "earnedBadges": { "type": "array" },
+        "ownedRewardIds": { "type": "array" },
+        "equippedTheme": { "type": "string", "maxLength": 48 },
+        "equippedTitle": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredLanguage", "skillLevel", "xp", "weeklyXp", "coins", "level", "currentStreak", "longestStreak", "lastActiveDate", "completedQuests", "completedQuizzes", "totalCorrect", "totalAnswered", "learningMinutes", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public, PII-free student card used for leaderboards, friend search, and 1v1 challenge comparisons.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "displayNameLower": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["python", "java", "c", "javascript", "dsa", "dbms", "cn", "os"] },
+        "skillLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "xp": { "type": "number" },
+        "weeklyXp": { "type": "number" },
+        "level": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "completedQuests": { "type": "number" },
+        "completedQuizzes": { "type": "number" },
+        "accuracyPct": { "type": "number" },
+        "badgesCount": { "type": "number" },
+        "equippedTitle": { "type": "string", "maxLength": 64 },
+        "publicVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "displayNameLower", "preferredLanguage", "skillLevel", "xp", "weeklyXp", "level", "currentStreak", "longestStreak", "completedQuests", "completedQuizzes", "accuracyPct", "badgesCount", "publicVisible", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable record of a completed quiz or daily challenge quiz attempt.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "correctCount": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "scorePct": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "coinsEarned": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "quizId", "topic", "language", "difficulty", "correctCount", "totalQuestions", "scorePct", "xpEarned", "coinsEarned", "durationSec", "createdAt"]
+    },
+    "DailyClaim": {
+      "title": "DailyClaim",
+      "description": "Immutable completion record for a student's daily challenge keyed by local YYYY-MM-DD date to prevent duplicate rewards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "challengeId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "scorePct": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "coinsEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "challengeId", "language", "difficulty", "scorePct", "xpEarned", "coinsEarned", "createdAt"]
+    },
+    "XpTransaction": {
+      "title": "XpTransaction",
+      "description": "Append-only XP & coin transaction ledger keyed deterministically to prevent duplicate rewards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceKey": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["mission", "daily", "quiz", "login", "achievement", "store", "challenge", "chapter"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "xpDelta": { "type": "number" },
+        "coinsDelta": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "sourceKey", "kind", "label", "xpDelta", "coinsDelta", "createdAt"]
+    },
+    "UserAchievement": {
+      "title": "UserAchievement",
+      "description": "Immutable unlocked achievement badge record for a student.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "xpReward": { "type": "number" },
+        "coinsReward": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "badgeId", "xpReward", "coinsReward", "createdAt"]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Per-chapter progress for a student across the 8 topic-based learning paths.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pathId": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "lessonRead": { "type": "boolean" },
+        "quizBestPct": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "pathId", "chapterId", "lessonRead", "quizBestPct", "completed", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two students with terminal accepted/rejected lock.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "fromName", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Accepted mutual friendship pair keyed deterministically as sorted uidA_uidB.",
+      "type": "object",
+      "properties": {
+        "userA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameA": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nameB": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "uids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userA", "userB", "nameA", "nameB", "uids", "createdAt"]
+    },
+    "SocialChallenge": {
+      "title": "SocialChallenge",
+      "description": "1v1 shared quiz challenge between two students with strict turn/score locking.",
+      "type": "object",
+      "properties": {
+        "challengerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "opponentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "challengerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "opponentName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "participants": { "type": "array" },
+        "language": { "type": "string", "enum": ["python", "java", "c", "javascript", "dsa", "dbms", "cn", "os"] },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "questionIds": { "type": "array" },
+        "challengerScore": { "type": "number" },
+        "opponentScore": { "type": "number" },
+        "challengerDone": { "type": "boolean" },
+        "opponentDone": { "type": "boolean" },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengerUid", "opponentUid", "challengerName", "opponentName", "participants", "language", "difficulty", "questionIds", "challengerScore", "opponentScore", "challengerDone", "opponentDone", "winnerUid", "status", "createdAt", "updatedAt"]
+    },
+    "Giveaway": {
+      "title": "Giveaway",
+      "description": "Community virtual reward event/giveaway. Clearly distinguished from real-world cash/prizes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "rewardLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "minLevel": { "type": "number" },
+        "minStreak": { "type": "number" },
+        "startsAt": { "type": "string", "maxLength": 32 },
+        "endsAt": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "closed", "drawn"] },
+        "winnerName": { "type": "string", "maxLength": 64 },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "rewardLabel", "minLevel", "minStreak", "startsAt", "endsAt", "status", "winnerName", "isPublic", "updatedAt"]
+    },
+    "GiveawayEntry": {
+      "title": "GiveawayEntry",
+      "description": "Unique student participation record inside a giveaway keyed by uid to prevent duplicate entries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "levelAtEntry": { "type": "number" },
+        "streakAtEntry": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "levelAtEntry", "streakAtEntry", "createdAt"]
+    },
+    "StreakRecord": {
+      "title": "StreakRecord",
+      "description": "Immutable daily local-calendar activity stamp keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "xpGained": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "xpGained", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserPrivate" }, "description": "Private student account doc containing PII and synced progression." },
+    "/users/{uid}/quizAttempts/{attemptId}": { "schema": { "$ref": "#/entities/QuizAttempt" }, "description": "Student quiz attempt history." },
+    "/users/{uid}/dailyClaims/{dateKey}": { "schema": { "$ref": "#/entities/DailyClaim" }, "description": "Daily challenge claim stamps keyed by local YYYY-MM-DD." },
+    "/users/{uid}/xpLedger/{txId}": { "schema": { "$ref": "#/entities/XpTransaction" }, "description": "Immutable XP and coin transaction ledger preventing duplicate rewards." },
+    "/users/{uid}/achievements/{badgeId}": { "schema": { "$ref": "#/entities/UserAchievement" }, "description": "Unlocked achievement badges." },
+    "/users/{uid}/chapterProgress/{chapterId}": { "schema": { "$ref": "#/entities/ChapterProgress" }, "description": "Chapter completion records across all 8 learning paths." },
+    "/users/{uid}/streaks/{dateKey}": { "schema": { "$ref": "#/entities/StreakRecord" }, "description": "Local-calendar daily streak records." },
+    "/publicProfiles/{uid}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "PII-free public profile cards for leaderboards and friend discovery." },
+    "/friendRequests/{requestId}": { "schema": { "$ref": "#/entities/FriendRequest" }, "description": "Pending and resolved friend requests." },
+    "/friendships/{pairId}": { "schema": { "$ref": "#/entities/Friendship" }, "description": "Accepted mutual friendships." },
+    "/socialChallenges/{challengeId}": { "schema": { "$ref": "#/entities/SocialChallenge" }, "description": "1v1 programming quiz battles." },
+    "/giveaways/{giveawayId}": { "schema": { "$ref": "#/entities/Giveaway" }, "description": "Virtual community giveaway events." },
+    "/giveaways/{giveawayId}/entries/{uid}": { "schema": { "$ref": "#/entities/GiveawayEntry" }, "description": "Unique student entries per giveaway." }
+  }
+}

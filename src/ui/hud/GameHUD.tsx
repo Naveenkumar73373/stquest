@@ -11,6 +11,7 @@ import {
   Circle,
   Flashlight,
   Hand,
+  LayoutDashboard,
   Map as MapIcon,
   Menu,
   Radar,
@@ -35,6 +36,7 @@ interface GameHUDProps {
   onOpenInventory: () => void;
   onOpenMap: () => void;
   onOpenJournal: () => void;
+  onOpenPlatform: () => void;
   onOpenPause: () => void;
   onInteract: () => void;
   onRespawn: () => void;
@@ -128,6 +130,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onOpenInventory,
   onOpenMap,
   onOpenJournal,
+  onOpenPlatform,
   onOpenPause,
   onInteract,
   onRespawn,
@@ -590,6 +593,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <TouchChip label="Rover" icon={<Car className="w-4 h-4" />} active={hud.isDriving} onClick={onVehicle} />
               <TouchChip label="Gear" icon={<Backpack className="w-4 h-4" />} onClick={onOpenInventory} />
               <TouchChip label="Log" icon={<BookOpen className="w-4 h-4" />} onClick={onOpenJournal} />
+              <TouchChip label="Hub" icon={<LayoutDashboard className="w-4 h-4" />} onClick={onOpenPlatform} />
               <TouchChip label="Menu" icon={<Menu className="w-4 h-4" />} onClick={onOpenPause} />
             </div>
 
@@ -656,6 +660,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <QuickBtn label="Gear" keybind="Tab" icon={<Backpack className="w-4 h-4" />} active={false} onClick={onOpenInventory} />
             <QuickBtn label="Map" keybind="M" icon={<MapIcon className="w-4 h-4" />} active={false} onClick={onOpenMap} />
             <QuickBtn label="Journal" keybind="J" icon={<BookOpen className="w-4 h-4" />} active={false} onClick={onOpenJournal} />
+            <QuickBtn label="Hub" keybind="H" icon={<LayoutDashboard className="w-4 h-4" />} active={false} onClick={onOpenPlatform} />
             <QuickBtn label="Menu" keybind="Esc" icon={<Menu className="w-4 h-4" />} active={false} onClick={onOpenPause} />
           </div>
         )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Compass, Play, Settings } from 'lucide-react';
+import { ArrowRight, Compass, LayoutDashboard, Play, Settings } from 'lucide-react';
 import { SaveState } from '../../game/core/types';
 import { MISSIONS } from '../../data/missions';
 import { PortalCanvas } from './PortalCanvas';
@@ -8,6 +8,7 @@ interface LandingScreenProps {
   save: SaveState;
   onEnterWorld: () => void;
   onOpenRegions: () => void;
+  onOpenPlatform: () => void;
   onOpenSettings: () => void;
 }
 
@@ -24,6 +25,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   save,
   onEnterWorld,
   onOpenRegions,
+  onOpenPlatform,
   onOpenSettings,
 }) => {
   const [entering, setEntering] = useState(false);
@@ -173,6 +175,14 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
             <Compass className="w-4 h-4 text-[#A78ADB]" />
             Explore Regions
             <ArrowRight className="w-3.5 h-3.5 text-[#A78ADB]" />
+          </button>
+
+          <button
+            onClick={onOpenPlatform}
+            className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold tracking-wider uppercase text-[#4FF2A1] bg-[#0B1E1B]/92 hover:bg-[#123029] rounded-md border border-[#4FF2A1]/45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <LayoutDashboard className="w-4 h-4 text-[#4FF2A1]" />
+            Platform Hub
           </button>
         </div>
       </main>
